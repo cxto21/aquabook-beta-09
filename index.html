@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aqua Book — Studio Desk · beta-09</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#06333B;--mid:#0A5563;--aqua:#14B8A6;--ivory:#FBFAF6;--ink:#123}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui;background:radial-gradient(900px 500px at 80% -10%,#14B8A655,transparent),linear-gradient(160deg,#06333B,#0A5563 60%,#06333B);color:var(--ivory);min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:16px 22px}header h1{font-family:Fraunces,serif;margin:0;font-size:28px}header small{opacity:.75;letter-spacing:.18em;text-transform:uppercase}
+.logo{width:52px;height:52px;background:var(--ivory);border-radius:14px;display:grid;place-items:center;box-shadow:0 10px 30px #0006}
+select,button,input,textarea{font:inherit;border-radius:10px;border:1px solid #ffffff33;padding:9px 12px}select{background:#0A5563;color:#fff;margin-left:auto}
+.layout{display:grid;grid-template-columns:250px 1fr 320px;gap:16px;padding:0 18px 22px}@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+.panel{background:#FBFAF6;color:var(--deep);border-radius:20px;padding:18px;box-shadow:0 18px 40px #0005}
+.panel h3{margin:0 0 12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
+.tree button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:8px 10px;cursor:pointer;color:var(--deep)}
+.tree .pillar{font-weight:800;margin-top:10px}.tree .node{padding-left:24px;opacity:.85}.tree button.active{background:#14B8A622;outline:1px solid var(--aqua)}
+.desk{position:relative;min-height:640px;background:repeating-linear-gradient(0deg,#ffffff10 0 1px,transparent 1px 34px),#07404b;border:1px solid #ffffff2a;border-radius:24px;overflow:hidden}
+.desk-label{position:absolute;top:14px;left:18px;letter-spacing:.16em;font-size:11px;text-transform:uppercase;opacity:.8}
+.card{position:absolute;width:340px;max-width:86%;background:var(--ivory);color:var(--deep);border-radius:18px;padding:22px;box-shadow:0 22px 45px #0007;cursor:grab;user-select:none}
+.card:active{cursor:grabbing}.card h2{font-family:Fraunces,serif;font-size:34px;line-height:1.05;margin:8px 0}.card p{line-height:1.55;color:#33565e}
+.tag{display:inline-block;background:#14B8A622;color:#0A5563;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:800}
+.mini{width:250px;padding:16px}.mini h4{margin:6px 0}.cover{background:linear-gradient(150deg,#0A5563,#06333B);color:#fff}.cover p{color:#d7efec}
+.artifact{border:1px dashed #14B8A6;border-radius:14px;padding:12px;margin:10px 0;background:#14B8A611}
+.artifact code{color:#0A5563;font-weight:800}.artifact textarea{width:100%;margin-top:8px;background:#fff;color:#06333B}
+.prop{border:1px solid #06333B22;border-radius:14px;padding:13px;margin:10px 0}.prop b{display:block}
+.btn{background:var(--aqua);color:#06333B;border:0;font-weight:800;cursor:pointer}.ghost{background:transparent;color:var(--deep);border-color:#06333B33;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.status{font-size:12px;font-weight:800}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#FBFAF6;color:#06333B;padding:12px 18px;border-radius:99px;box-shadow:0 15px 35px #0006;display:none;font-weight:700}
+.sync{outline:2px solid #14B8A6;outline-offset:2px;border-radius:4px;transition:.3s}
+</style></head><body>
+<header><div class="logo" aria-label="Aqua Book logo"><svg width="38" height="38" viewBox="0 0 48 48"><path d="M6 12c6-3 12-3 18 2v24C18 33 12 33 6 36zM42 12c-6-3-12-3-18 2v24c6-5 12-5 18-2z" fill="none" stroke="#06333B" stroke-width="3" stroke-linejoin="round"/><path d="M24 8c4 5 6 8 6 11a6 6 0 1 1-12 0c0-3 2-6 6-11z" fill="#14B8A6"/></svg></div>
+<div><h1>Aqua Book</h1><small>Studio Desk · beta-09</small></div>
+<select id="orgSel" onchange="switchOrg(this.value)"><option value="workstation">Workstation — Org</option><option value="orange">Orange Yachts — Org</option></select>
+<select id="projSel" style="margin-left:0" onchange="switchProject(this.value)"></select></header>
+
+<main class="layout">
+<aside class="panel"><h3>Book tree · route</h3><div class="tree" id="tree"></div><p style="font-size:13px;opacity:.7">Locate by route → edit the node → instantiate template.</p></aside>
+
+<section class="desk" id="desk"><div class="desk-label">✥ Drag the cards on your desk</div>
+<article class="card cover" data-drag style="left:36px;top:52px;transform:rotate(-2deg)"><span class="tag">COVER · synced</span><h2 data-sync="title">AgentDataRoom</h2><p data-sync="pitch">The living project book humans and agents edit together.</p><small>by <span data-sync="owner">Workstation</span></small></article>
+<article class="card" data-drag style="left:300px;top:210px;transform:rotate(1.5deg)"><span class="tag" id="routeTag"># Project / Vision</span><h2 id="pageTitle">Vision</h2><p id="pageBody"></p><div class="row"><button class="btn" onclick="prevPage()">← Prev</button><button class="ghost" onclick="nextPage()">Next →</button></div></article>
+<article class="card mini" data-drag style="left:56px;top:430px;transform:rotate(2deg)"><span class="tag">PITCH DECK · synced</span><h4 data-sync="title">AgentDataRoom</h4><p data-sync="pitch" style="font-size:14px"></p></article>
+<article class="card mini" data-drag style="left:430px;top:470px;transform:rotate(-1deg)"><span class="tag">WEBSITE HERO · synced</span><h4 data-sync="pitch" style="font-size:15px;line-height:1.4"></h4><small>— <span data-sync="owner"></span></small></article>
+</section>
+
+<aside class="panel"><h3>$ Synced artifacts</h3><div id="artifacts"></div>
+<h3 style="margin-top:22px">⏳ Waiting for you</h3><div id="proposals"></div></aside>
+</main><div class="toast" id="toast"></div>
+<script>
+const ORGS={workstation:{projects:["AgentDataRoom","Pome MCP"]},orange:{projects:["Orange Yachts Launch","Fleet Reselling"]}};
+const PAGES=[
+{route:"# Project / Vision",title:"Vision",body:"A hierarchical living book: one # Project, eight ## pillars, ### nodes. Every page is a leaf; every leaf stays current."},
+{route:"# Project / Product / Synced blocks",title:"Synced blocks",body:"Write $title, $pitch and $owner once. They propagate to the cover, pitch deck and website hero — try editing them on the right."},
+{route:"# Project / Agents / Wally",title:"Meet Wally",body:"Each book has its own agent. Wally proposes edits; nothing lands until you approve it in Waiting for you."},
+{route:"# Project / Roadmap / Q1",title:"Roadmap Q1",body:"MCP mcp-lite, dual auth, book-spread view, and templates agents can instantiate by route."}];
+let state={org:"workstation",project:"AgentDataRoom",page:0,
+artifacts:{title:"AgentDataRoom",pitch:"The living project book humans and agents edit together.",owner:"Workstation"},
+proposals:[{id:1,agent:"Wally",title:"Tighten the one-sentence pitch",detail:"Replace $pitch with a sharper line.",apply:{pitch:"One living book for your whole project — edited by humans and agents, always in sync."},status:"waiting"},
+{id:2,agent:"Wally",title:"Add Pricing pillar node",detail:"Insert ### Pricing under ## Business with a starter template.",apply:null,status:"waiting"}]};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function renderProjects(){document.getElementById('projSel').innerHTML=ORGS[state.org].projects.map(p=>`<option ${p===state.project?'selected':''}>${p}</option>`).join('')}
+function switchOrg(o){state.org=o;state.project=ORGS[o].projects[0];state.artifacts.title=state.project;state.artifacts.owner=o==='orange'?'Orange Yachts':'Workstation';renderAll();toast('Org switched → '+state.project)}
+function switchProject(p){state.project=p;state.artifacts.title=p;renderAll();toast('Opened book: '+p)}
+function renderTree(){const pillars=[["## Vision",0],["## Product",1],["## Agents",2],["## Roadmap",3]];
+document.getElementById('tree').innerHTML='<button class="pillar" onclick="go(0)"># '+state.project+'</button>'+pillars.map(([n,i])=>`<button class="node ${state.page===i?'active':''}" onclick="go(${i})">${n} · ${PAGES[i].title}</button>`).join('')}
+function go(i){state.page=i;renderPage();renderTree()}
+function prevPage(){go((state.page+PAGES.length-1)%PAGES.length)} function nextPage(){go((state.page+1)%PAGES.length)}
+function renderPage(){const p=PAGES[state.page];document.getElementById('routeTag').textContent=p.route;document.getElementById('pageTitle').textContent=p.title;document.getElementById('pageBody').textContent=p.body}
+function renderArtifacts(){document.getElementById('artifacts').innerHTML=Object.entries(state.artifacts).map(([k,v])=>`<div class="artifact"><code>$${k}</code> <small>· synced ×${document.querySelectorAll('[data-sync="'+k+'"]').length}</small><textarea rows="2" oninput="editArtifact('${k}',this.value)">${v}</textarea></div>`).join('')}
+function editArtifact(k,v){state.artifacts[k]=v;document.querySelectorAll(`[data-sync="${k}"]`).forEach(el=>{el.textContent=v;el.classList.add('sync');setTimeout(()=>el.classList.remove('sync'),700)});if(k==='title'){state.project=v;renderProjects();renderTree()}}
+function renderProposals(){document.getElementById('proposals').innerHTML=state.proposals.map(p=>`<div class="prop"><b>${p.title}</b><small>🤖 ${p.agent} · <span class="status">${p.status}</span></small><p style="font-size:14px">${p.detail}</p>${p.status==='waiting'?`<div class="row"><button class="btn" onclick="decide(${p.id},true)">Approve</button><button class="ghost" onclick="decide(${p.id},false)">Reject</button></div>`:''}</div>`).join('')||'<p>All clear 🎉</p>'}
+function decide(id,ok){const p=state.proposals.find(x=>x.id===id);p.status=ok?'approved ✓':'rejected ✕';if(ok&&p.apply){Object.entries(p.apply).forEach(([k,v])=>editArtifact(k,v));renderArtifacts()}if(ok&&!p.apply){PAGES.push({route:"# Project / Business / Pricing",title:"Pricing",body:"Starter template instantiated by Wally: tiers, seats, and usage — ready to edit."});toast('New node added to the tree')}renderProposals();renderTree();toast(p.title+': '+p.status)}
+function renderAll(){renderProjects();renderTree();renderPage();renderArtifacts();renderProposals();Object.entries(state.artifacts).forEach(([k,v])=>document.querySelectorAll(`[data-sync="${k}"]`).forEach(el=>el.textContent=v))}
+// drag-like desk cards
+document.querySelectorAll('[data-drag]').forEach(card=>{card.addEventListener('pointerdown',e=>{if(e.target.closest('button,textarea'))return;const r=card.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;card.style.zIndex=10;card.setPointerCapture(e.pointerId);
+const move=ev=>{const d=document.getElementById('desk').getBoundingClientRect();card.style.left=Math.max(0,Math.min(ev.clientX-d.left-dx,d.width-r.width))+'px';card.style.top=Math.max(0,Math.min(ev.clientY-d.top-dy,d.height-60))+'px'};
+const up=()=>{card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',up)};
+card.addEventListener('pointermove',move);card.addEventListener('pointerup',up)})});
+renderAll();
+</script></body></html>
